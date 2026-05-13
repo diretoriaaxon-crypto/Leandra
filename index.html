@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leandra Precificação</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#f472b6">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #fdf2f8; font-family: 'Quicksand', sans-serif; color: #431407; }
+        .card-rosa { background: white; border-radius: 2rem; border: 4px solid #fce7f3; box-shadow: 0 10px 25px -5px rgba(244, 114, 182, 0.2); }
+        .input-leandra { width: 100%; padding: 0.75rem; border-radius: 1rem; border: 2px solid #fbcfe8; background: #fff; outline: none; font-size: 0.95rem; }
+        .input-leandra:focus { border-color: #f472b6; background: #fff5f9; }
+        .label-fofo { font-weight: 700; color: #be185d; font-size: 0.85rem; margin-left: 0.5rem; margin-bottom: 0.25rem; display: block; }
+        .btn-calcular { background: linear-gradient(135deg, #f472b6 0%, #db2777 100%); color: white; font-weight: 700; padding: 1rem; border-radius: 1.5rem; width: 100%; text-transform: uppercase; border: none; cursor: pointer; }
+        .btn-zerar { background: #fee2e2; color: #b91c1c; font-weight: 700; padding: 0.5rem; border-radius: 1rem; width: 100%; font-size: 0.75rem; text-transform: uppercase; border: none; cursor: pointer; margin-top: 10px; }
+        .resultado-box { background: #fff1f2; border: 2px dashed #f472b6; border-radius: 1.5rem; }
+        .item-lista { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid #fee2e2; }
+    </style>
+</head>
+<body class="p-4">
+    <div class="max-w-md mx-auto card-rosa overflow-hidden">
+        <div class="p-6 text-center border-b border-pink-100 bg-pink-50">
+            <h1 class="text-2xl font-black text-pink-600">Leandra Precificação ✨</h1>
+        </div>
+
+        <div class="p-6 space-y-4">
+            <div>
+                <label class="label-fofo">Valor de Compra (Unidade)</label>
+                <input type="text" id="v_compra" placeholder="R$ 0,00" class="input-leandra" oninput="mascaraMoeda(this)">
+            </div>
+            
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="label-fofo">Qtd Comprada</label>
+                    <input type="number" id="q_pecas" placeholder="Ex: 50" class="input-leandra">
+                </div>
+                <div>
+                    <label class="label-fofo">Gasolina/Viagem</label>
+                    <input type="text" id="v_outros" placeholder="R$ 0,00" class="input-leandra" oninput="mascaraMoeda(this)">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="label-fofo">Frete Total (Lote)</label>
+                    <input type="text" id="v_entrega_forn" placeholder="R$ 0,00" class="input-leandra" oninput="mascaraMoeda(this)">
+                </div>
+                <div>
+                    <label class="label-fofo">Embalagem/Etiqueta</label>
+                    <input type="text" id="v_embalagem" placeholder="R$ 0,00" class="input-leandra" oninput="mascaraMoeda(this)">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="label-fofo">Entrega Motoboy</label>
+                    <input type="text" id="v_motoboy" placeholder="R$ 0,00" class="input-leandra" oninput="mascaraMoeda(this)">
+                </div>
+                <div>
+                    <label class="label-fofo">Salário Desejado (Mês)</label>
+                    <input type="text" id="v_labore" placeholder="Ex: R$ 1.500" class="input-leandra" oninput="mascaraMoeda(this)">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="label-fofo">Taxa Cartão %</label>
+                    <input type="text" id="t_cartao" placeholder="0,0%" class="input-leandra" oninput="mascaraPorcentagem(this)" onkeydown="checkDelete(event, this)">
+                </div>
+                <div>
+                    <label class="label-fofo">Margem Lucro %</label>
+                    <input type="text" id="m_lucro" placeholder="0%" class="input-leandra" oninput="mascaraPorcentagem(this)" onkeydown="checkDelete(event, this)">
+                </div>
+            </div>
+
+            <div>
+                <label class="label-fofo">Desconto PIX %</label>
+                <input type="text" id="d_pix" placeholder="0%" class="input-leandra" oninput="mascaraPorcentagem(this)" onkeydown="checkDelete(event, this)">
+            </div>
+
+            <button onclick="calcularLeandra()" class="btn-calcular mt-4">💖 Calcular Preço Mágico</button>
+            <button onclick="zerarTudo()" class="btn-zerar">🌸 Limpar Tudo</button>
+
+            <div id="resultado" class="hidden resultado-box p-6 mt-6">
+                <p class="text-pink-500 font-bold text-center text-[10px] uppercase mb-1">Preço Sugerido na Etiqueta:</p>
+                <h2 id="v_final" class="text-5xl font-black text-pink-700 text-center mb-6">R$ 0,00</h2>
+                
+                <div class="space-y-3 text-[12px] text-pink-900">
+                    <div class="item-lista text-green-600 font-bold"><span>💰 Preço à vista (PIX):</span><span id="res_pix">R$ 0,00</span></div>
+                    
+                    <div class="pt-2 font-bold text-pink-500 text-[10px] uppercase tracking-widest">Para onde vai o dinheiro:</div>
+                    <div class="item-lista"><span>📦 Pagar Fornecedor:</span><span id="res_forn">R$ 0,00</span></div>
+                    <div class="item-lista"><span>🚚 Frete/Gasolina (rateio):</span><span id="res_fretes">R$ 0,00</span></div>
+                    <div class="item-lista"><span>🛵 Motoboy:</span><span id="res_motoboy">R$ 0,00</span></div>
+                    <div class="item-lista"><span>🏷️ Embalagem:</span><span id="res_emba">R$ 0,00</span></div>
+                    <div class="item-lista text-red-500"><span>💳 Taxa do Cartão:</span><span id="res_taxas">R$ 0,00</span></div>
+                    
+                    <div class="pt-2 font-bold text-pink-500 text-[10px] uppercase tracking-widest">O que sobra pra você:</div>
+                    <div class="item-lista"><span>🙋‍♀️ Sua Porcentagem (Lucro):</span><span id="res_lucro_valor">R$ 0,00</span></div>
+                    <div class="item-lista"><span>💵 Seu Salário (Pró-labore):</span><span id="res_sal_unit">R$ 0,00</span></div>
+                    
+                    <div class="mt-4 p-3 bg-pink-600 rounded-xl flex justify-between items-center text-white font-black text-lg shadow-lg">
+                        <span>SALDO LÍQUIDO:</span>
+                        <span id="res_ganho_total">R$ 0,00</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function checkDelete(e, i) { if (e.key === "Backspace") { i.value = ""; } }
+        function mascaraMoeda(i) {
+            let v = i.value.replace(/\D/g, '');
+            if (v === "") { i.value = ""; return; }
+            v = (v / 100).toFixed(2) + '';
+            v = v.replace(".", ",").replace(/(\d)(\d{3})(\d{3}),/g, "$1.$2.$3,").replace(/(\d)(\d{3}),/g, "$1.$2,");
+            i.value = "R$ " + v;
+        }
+        function mascaraPorcentagem(i) {
+            let v = i.value.replace(/[^\d,]/g, ''); 
+            if (v === "") { i.value = ""; return; }
+            i.value = v + "%";
+        }
+        function parseValor(id) {
+            let el = document.getElementById(id);
+            let v = el.value.replace("R$ ", "").replace(/\./g, "").replace(",", ".");
+            return parseFloat(v) || 0;
+        }
+        function parsePorcentagem(id) {
+            let el = document.getElementById(id);
+            let v = el.value.replace("%", "").replace(",", ".");
+            return parseFloat(v) || 0;
+        }
+        function formatarMoeda(valor) { return valor.toLocaleString('pt-br', { style: 'currency', currency: 'BRL' }); }
+        function zerarTudo() { document.querySelectorAll('input').forEach(input => input.value = ""); document.getElementById('resultado').classList.add('hidden'); }
+
+        function calcularLeandra() {
+            const compraUnidade = parseValor('v_compra');
+            const qtd = parseFloat(document.getElementById('q_pecas').value) || 1;
+            const freteLote = parseValor('v_entrega_forn');
+            const gasolina = parseValor('v_outros');
+            const embalagem = parseValor('v_embalagem');
+            const motoboy = parseValor('v_motoboy');
+            const salarioMensal = parseValor('v_labore');
+            
+            const tCartao = parsePorcentagem('t_cartao') / 100;
+            const mLucro = parsePorcentagem('m_lucro') / 100;
+            const dPix = parsePorcentagem('d_pix') / 100;
+
+            if (compraUnidade === 0) { alert("Amiga, coloca o preço de compra! 💕"); return; }
+
+            const freteUnitario = (freteLote + gasolina) / qtd;
+            const salarioPorPeca = salarioMensal / qtd;
+            
+            // Custo total que sai do bolso antes de vender (incluindo o que você quer de salário)
+            const custoBaseTotal = compraUnidade + freteUnitario + embalagem + motoboy + salarioPorPeca;
+            
+            const divisor = (1 - tCartao - mLucro);
+            if(divisor <= 0) { alert("Taxas muito altas! Verifique os valores. 💕"); return; }
+
+            const precoVenda = custoBaseTotal / divisor;
+            const precoPix = precoVenda * (1 - dPix);
+            
+            // Valores individuais para o extrato
+            const valorTaxaCartao = precoVenda * tCartao;
+            const valorMargemLucro = precoVenda * mLucro;
+            const saldoLiquidoFinal = salarioPorPeca + valorMargemLucro;
+
+            document.getElementById('resultado').classList.remove('hidden');
+            
+            // Exibição dos dados
+            document.getElementById('v_final').innerText = formatarMoeda(precoVenda);
+            document.getElementById('res_pix').innerText = formatarMoeda(precoPix);
+            
+            document.getElementById('res_forn').innerText = formatarMoeda(compraUnidade);
+            document.getElementById('res_fretes').innerText = formatarMoeda(freteUnitario);
+            document.getElementById('res_motoboy').innerText = formatarMoeda(motoboy);
+            document.getElementById('res_emba').innerText = formatarMoeda(embalagem);
+            document.getElementById('res_taxas').innerText = formatarMoeda(valorTaxaCartao);
+            
+            document.getElementById('res_lucro_valor').innerText = formatarMoeda(valorMargemLucro);
+            document.getElementById('res_sal_unit').innerText = formatarMoeda(salarioPorPeca);
+            document.getElementById('res_ganho_total').innerText = formatarMoeda(saldoLiquidoFinal);
+        }
+    </script>
+</body>
+</html>
